@@ -1,16 +1,8 @@
-import json,re,glob
+import glob, json, re
 W=re.compile(r"\w+").findall
-N=lambda t:[w for w in t if w!="I" and w[0].isupper()]
+N=lambda t:[x for x in t if x[0].isupper() and x!="I"]
 for f in glob.glob("/input/*.in"):
- n,m,h,s=json.load(open(f,"rb")).values()
- w={x.lower() for x in W(s) if len(x)>2}
- r=[];p=""
- for l in h:
-  if l[0]=="u":
-   t=W(l[6:])
-   if w&{x.lower() for x in t}:r+=N(t)
-  else:p=l[11:]
- y=" ".join([n,"yay,hug,nap,safe vent,hype,visit,game".split(",")["hstaelb".find(m[0])]]+r)
- if W(y.lower())==W(p.lower()):y+=" hi"
- e=[*dict.fromkeys(N(W(s)))]
- open(f"/output/{f[7:-3]}.out","w").write(json.dumps({"reply":y,"remember":e}))
+ n, m, h, s=json.load(open(f, "rb")).values()
+ w=[x.lower() for x in W(s) if len(x)>2]
+ r=[x for l in h if l[0]=="u" for t in [W(l[6:])] if any(x.lower() in w for x in t) for x in N(t)]
+ json.dump({"reply": " ".join([n, "yay hug rest" if m[0] in "hst" else "hype safe vent" if m[0] in "ae" else "alone quest"]+r), "remember": N(W(s))}, open("/output/" + f[7:-3] + ".out", "w"))
